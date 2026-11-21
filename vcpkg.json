@@ -1,0 +1,14 @@
+{
+  "name": "twx-backup-dec",
+  "version-string": "1.0.0",
+  "description": "Scan and decrypt version 4.0 backup files with user-supplied keys",
+  "builtin-baseline": "0cb190f9915b6464662450af376581c408c5790c",
+  "dependencies": [
+    "openssl",
+    "boost-filesystem",
+    "boost-algorithm",
+    "boost-nowide",
+    "fmt",
+    "spdlog"
+  ]
+}
