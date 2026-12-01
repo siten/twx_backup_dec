@@ -6,6 +6,7 @@
 #include "keys.hpp"
 
 #include <fmt/format.h>
+#include <spdlog/spdlog.h>
 
 #include <cstdint>
 #include <iostream>
@@ -63,14 +64,19 @@ int decrypt(const fs::path& backup_dir, const fs::path& key_file, const fs::path
   const auto keys = load_keys(key_file);
   fs::create_directories(output);
   std::uint64_t count = 0;
+  std::uint64_t skipped = 0;
   walk_backup(root, [&](const fs::path& path, std::istream& input, const FileInfo& info) {
     const auto key = keys.find(info.key_id);
-    require(key != keys.end(), fmt::format("Missing key {} (0x{:x})", info.key_id, info.key_id));
+    if (key == keys.end()) {
+      spdlog::warn("{}: Missing key {} (0x{:x})", path_text(path), info.key_id, info.key_id);
+      ++skipped;
+      return;
+    }
     const auto destination = output_path(path, root, output);
     fs::create_directories(destination.parent_path());
     decrypt_file(input, info, key->second, destination);
     ++count;
   });
-  std::cout << fmt::format("Decrypted files: {}\n", count);
+  std::cout << fmt::format("Decrypted files: {}, skipped missing keys: {}\n", count, skipped);
   return 0;
 }

@@ -95,9 +95,15 @@ class CliTest(unittest.TestCase):
     def test_errors_exit_immediately(self):
         (self.backup / "bad").write_bytes(b"RMFH\xcc\x9d\x3d\x60")
         self.assertIn("shorter than 256 bytes", self.run_cli("scan", self.backup, ok=False))
-        (self.backup / "bad").write_bytes(AES256)
+        (self.backup / "bad").unlink()
+        (self.backup / "present").write_bytes(AES128)
+        (self.backup / "absent").write_bytes(AES256)
         self.keys.write_text("1 " + "00" * 16, encoding="utf-8")
-        self.assertIn("Missing key", self.run_cli("decrypt", self.backup, self.keys, self.output, ok=False))
+        report = self.run_cli("decrypt", self.backup, self.keys, self.output)
+        self.assertIn("Missing key 2 (0x2)", report)
+        self.assertIn("skipped missing keys: 1", report)
+        self.assertEqual((self.output / "present").read_bytes(), bytes(16))
+        self.assertFalse((self.output / "absent").exists())
 
     def test_invalid_keys_and_key_length(self):
         (self.backup / "file").write_bytes(AES128)

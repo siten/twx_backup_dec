@@ -35,6 +35,7 @@ void print_usage() {
       << "scan     Summarize RMFH files by key, version and algorithm.\n"
       << "decrypt  Decrypt RMFH files into the output directory, preserving relative paths.\n"
       << "Existing output files are not overwritten. The program stops at the first error.\n"
+      << "A file whose key is missing is reported as a warning and skipped.\n"
       << "The output and backup directories must not overlap.\n"
       << "\n"
       << "Key file: one entry per line; # starts a comment.\n"

@@ -53,9 +53,11 @@ The key file contains one `<key_id> <hex_key>` per line. IDs are decimal or
 `0x`-prefixed hexadecimal; keys contain 32 or 64 hexadecimal characters.
 Lines may contain `#` comments.
 
-The commands stop at the first error. Previously decrypted files remain, and
-existing output files are not overwritten. Output-path checks do not prevent
-concurrent filesystem changes or every possible alias.
+A file whose key id is absent is a warning and is skipped. A wrong key length,
+a GCM failure, or an existing output file still stops the command. Previously
+decrypted files remain, and existing output files are not overwritten.
+Output-path checks do not prevent concurrent filesystem changes or every
+possible alias. The summary line is `Decrypted files: N, skipped missing keys: M`.
 
 ## Modules
 
